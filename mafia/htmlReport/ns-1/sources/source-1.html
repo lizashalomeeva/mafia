@@ -1,0 +1,400 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > GameActivity</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.mafia</a>
+</div>
+
+<h1>Coverage Summary for Class: GameActivity (com.example.mafia)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">GameActivity</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/17)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/52)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/107)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">GameActivity$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/9)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/20)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/54)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/116)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.mafia; // ИСПРАВЛЕН
+&nbsp;
+&nbsp;import androidx.appcompat.app.AppCompatActivity;
+&nbsp;import androidx.core.content.ContextCompat;
+&nbsp;
+&nbsp;import android.animation.ArgbEvaluator;
+&nbsp;import android.animation.ValueAnimator;
+&nbsp;import android.os.Bundle;
+&nbsp;import android.os.CountDownTimer;
+&nbsp;import android.view.View;
+&nbsp;import android.view.animation.AnimationUtils;
+&nbsp;import android.widget.ArrayAdapter;
+&nbsp;import android.widget.Button;
+&nbsp;import android.widget.ListView;
+&nbsp;import android.widget.ProgressBar;
+&nbsp;import android.widget.TextView;
+&nbsp;import android.widget.Toast;
+&nbsp;
+&nbsp;import java.util.ArrayList;
+&nbsp;import java.util.List;
+&nbsp;
+<b class="nc">&nbsp;public class GameActivity extends AppCompatActivity {</b>
+&nbsp;
+&nbsp;    private TextView phaseText, timerText;
+&nbsp;    private ListView playerList;
+&nbsp;    private Button nextPhaseButton;
+&nbsp;    private ProgressBar progressBar;
+&nbsp;
+&nbsp;    private List&lt;String&gt; roles;
+&nbsp;    private List&lt;Boolean&gt; isAlive;
+&nbsp;    private ArrayAdapter&lt;String&gt; adapter;
+&nbsp;
+<b class="nc">&nbsp;    private int phase = 0; // 0 = ночь, 1 = день</b>
+<b class="nc">&nbsp;    private int selected = -1; // выбранный игрок индекс</b>
+&nbsp;    private CountDownTimer countDownTimer;
+<b class="nc">&nbsp;    private final int PHASE_TIME_SEC = 20;</b>
+&nbsp;
+&nbsp;    @Override
+&nbsp;    protected void onCreate(Bundle savedInstanceState) {
+<b class="nc">&nbsp;        super.onCreate(savedInstanceState);</b>
+<b class="nc">&nbsp;        setContentView(R.layout.activity_game);</b>
+&nbsp;
+<b class="nc">&nbsp;        phaseText = findViewById(R.id.phaseText);</b>
+<b class="nc">&nbsp;        timerText = findViewById(R.id.timerText);</b>
+<b class="nc">&nbsp;        playerList = findViewById(R.id.playerList);</b>
+<b class="nc">&nbsp;        nextPhaseButton = findViewById(R.id.nextPhaseButton);</b>
+<b class="nc">&nbsp;        progressBar = findViewById(R.id.phaseProgress);</b>
+&nbsp;
+<b class="nc">&nbsp;        roles = GameData.getRoles();</b>
+<b class="nc">&nbsp;        isAlive = GameData.getAliveList();</b>
+&nbsp;
+<b class="nc">&nbsp;        setupList();</b>
+<b class="nc">&nbsp;        startPhase(0); // Начинаем с Ночи</b>
+&nbsp;
+<b class="nc">&nbsp;        nextPhaseButton.setOnClickListener(v -&gt; {</b>
+<b class="nc">&nbsp;            if (checkWin()) return;</b>
+&nbsp;
+<b class="nc">&nbsp;            if (selected == -1) {</b>
+<b class="nc">&nbsp;                Toast.makeText(this, &quot;Сначала выберите игрока!&quot;, Toast.LENGTH_SHORT).show();</b>
+&nbsp;                return;
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            if (countDownTimer != null) countDownTimer.cancel();</b>
+<b class="nc">&nbsp;            applyActionAndProceed();</b>
+&nbsp;        });
+&nbsp;
+<b class="nc">&nbsp;        playerList.setOnItemClickListener((parent, view, position, id) -&gt; {</b>
+<b class="nc">&nbsp;            if (!isAlive.get(position)) {</b>
+<b class="nc">&nbsp;                Toast.makeText(this, &quot;Этот игрок мёртв 💀&quot;, Toast.LENGTH_SHORT).show();</b>
+<b class="nc">&nbsp;                selected = -1;</b>
+<b class="nc">&nbsp;                highlightSelected(-1);</b>
+<b class="nc">&nbsp;                nextPhaseButton.setEnabled(false);</b>
+&nbsp;                return;
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            selected = position;</b>
+<b class="nc">&nbsp;            highlightSelected(position);</b>
+<b class="nc">&nbsp;            nextPhaseButton.setEnabled(true);</b>
+&nbsp;
+<b class="nc">&nbsp;            if (phase == 0) {</b>
+<b class="nc">&nbsp;                nextPhaseButton.setText(&quot;УБИТЬ Игрока &quot; + (position + 1) + &quot; (Мафия)&quot;);</b>
+&nbsp;            } else {
+<b class="nc">&nbsp;                nextPhaseButton.setText(&quot;ПРОГОЛОСОВАТЬ за Игрока &quot; + (position + 1));</b>
+&nbsp;            }
+&nbsp;        });
+&nbsp;    }
+&nbsp;
+&nbsp;    private void setupList() {
+<b class="nc">&nbsp;        adapter = new ArrayAdapter&lt;&gt;(this, android.R.layout.simple_list_item_1, getPlayerStrings());</b>
+<b class="nc">&nbsp;        playerList.setAdapter(adapter);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private List&lt;String&gt; getPlayerStrings() {
+<b class="nc">&nbsp;        List&lt;String&gt; list = new ArrayList&lt;&gt;();</b>
+<b class="nc">&nbsp;        for (int i = 0; i &lt; roles.size(); i++) {</b>
+<b class="nc">&nbsp;            String status = isAlive.get(i) ? &quot; (жив)&quot; : &quot; 💀 (мертв) - &quot; + roles.get(i);</b>
+<b class="nc">&nbsp;            list.add(&quot;Игрок &quot; + (i + 1) + status);</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return list;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private void startPhase(int nextPhase) {
+<b class="nc">&nbsp;        phase = nextPhase;</b>
+<b class="nc">&nbsp;        selected = -1;</b>
+<b class="nc">&nbsp;        nextPhaseButton.setText(nextPhase == 0 ? &quot;Ожидание выбора (Ночь)&quot; : &quot;Ожидание выбора (День)&quot;);</b>
+<b class="nc">&nbsp;        nextPhaseButton.setEnabled(false);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (phase == 0) { // Ночь</b>
+<b class="nc">&nbsp;            phaseText.setText(&quot;🌙 Ночь — Мафия выбирает жертву&quot;);</b>
+<b class="nc">&nbsp;            applyVisuals(true);</b>
+&nbsp;        } else { // День
+<b class="nc">&nbsp;            phaseText.setText(&quot;☀️ День — Голосование&quot;);</b>
+<b class="nc">&nbsp;            applyVisuals(false);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        startTimerAndProgress(PHASE_TIME_SEC);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private void applyVisuals(boolean night) {
+<b class="nc">&nbsp;        int colorFrom = ContextCompat.getColor(this, night ? android.R.color.transparent : android.R.color.darker_gray);</b>
+<b class="nc">&nbsp;        int colorTo = ContextCompat.getColor(this, night ? android.R.color.darker_gray : android.R.color.transparent);</b>
+&nbsp;
+<b class="nc">&nbsp;        ValueAnimator colorAnimation = ValueAnimator.ofObject(new ArgbEvaluator(), colorFrom, colorTo);</b>
+<b class="nc">&nbsp;        colorAnimation.setDuration(500);</b>
+<b class="nc">&nbsp;        colorAnimation.addUpdateListener(animator -&gt; {</b>
+<b class="nc">&nbsp;            getWindow().getDecorView().setBackgroundColor((int) animator.getAnimatedValue());</b>
+&nbsp;        });
+<b class="nc">&nbsp;        colorAnimation.start();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private void startTimerAndProgress(int seconds) {
+<b class="nc">&nbsp;        if (countDownTimer != null) countDownTimer.cancel();</b>
+<b class="nc">&nbsp;        progressBar.setMax(seconds);</b>
+<b class="nc">&nbsp;        progressBar.setProgress(seconds);</b>
+&nbsp;
+<b class="nc">&nbsp;        countDownTimer = new CountDownTimer(seconds * 1000L, 1000L) {</b>
+<b class="nc">&nbsp;            int s = seconds;</b>
+&nbsp;            @Override
+&nbsp;            public void onTick(long millisUntilFinished) {
+<b class="nc">&nbsp;                s--;</b>
+<b class="nc">&nbsp;                timerText.setText(&quot;Таймер: &quot; + s + &quot; с&quot;);</b>
+<b class="nc">&nbsp;                progressBar.setProgress(s);</b>
+&nbsp;            }
+&nbsp;
+&nbsp;            @Override
+&nbsp;            public void onFinish() {
+<b class="nc">&nbsp;                timerText.setText(&quot;Время вышло&quot;);</b>
+<b class="nc">&nbsp;                if (selected == -1) {</b>
+<b class="nc">&nbsp;                    Toast.makeText(GameActivity.this, &quot;Время вышло. Никто не выбыл.&quot;, Toast.LENGTH_SHORT).show();</b>
+&nbsp;                }
+<b class="nc">&nbsp;                applyActionAndProceed();</b>
+&nbsp;            }
+<b class="nc">&nbsp;        }.start();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private void applyActionAndProceed() {
+<b class="nc">&nbsp;        String message = &quot;Никто не выбыл. Переход к следующей фазе.&quot;;</b>
+&nbsp;
+<b class="nc">&nbsp;        if (selected != -1) {</b>
+<b class="nc">&nbsp;            String action = phase == 0 ? &quot;убит мафией. Его роль: &quot; : &quot;казнён голосованием. Его роль: &quot;;</b>
+<b class="nc">&nbsp;            isAlive.set(selected, false);</b>
+<b class="nc">&nbsp;            message = &quot;Игрок &quot; + (selected + 1) + &quot; &quot; + action + roles.get(selected) + &quot;!&quot;;</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        Toast.makeText(this, message, Toast.LENGTH_LONG).show();</b>
+<b class="nc">&nbsp;        updateListAnimated();</b>
+&nbsp;
+<b class="nc">&nbsp;        if (checkWin()) return;</b>
+&nbsp;
+<b class="nc">&nbsp;        startPhase(1 - phase);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private void updateListAnimated() {
+<b class="nc">&nbsp;        adapter.clear();</b>
+<b class="nc">&nbsp;        adapter.addAll(getPlayerStrings());</b>
+<b class="nc">&nbsp;        adapter.notifyDataSetChanged();</b>
+<b class="nc">&nbsp;        playerList.startAnimation(AnimationUtils.loadAnimation(this, R.anim.fade_in));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private void highlightSelected(int pos) {
+<b class="nc">&nbsp;        for (int i = 0; i &lt; playerList.getChildCount(); i++) {</b>
+<b class="nc">&nbsp;            View child = playerList.getChildAt(i);</b>
+<b class="nc">&nbsp;            if (child != null) {</b>
+<b class="nc">&nbsp;                child.setBackgroundColor(ContextCompat.getColor(this, android.R.color.transparent));</b>
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (pos != -1) {</b>
+<b class="nc">&nbsp;            playerList.post(() -&gt; {</b>
+<b class="nc">&nbsp;                View selectedView = playerList.getChildAt(pos - playerList.getFirstVisiblePosition());</b>
+<b class="nc">&nbsp;                if (selectedView != null) {</b>
+<b class="nc">&nbsp;                    selectedView.setBackgroundColor(ContextCompat.getColor(this, android.R.color.holo_orange_light));</b>
+&nbsp;                }
+&nbsp;            });
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    private boolean checkWin() {
+<b class="nc">&nbsp;        int mafiaCount = 0, civilCount = 0;</b>
+&nbsp;
+<b class="nc">&nbsp;        for (int i = 0; i &lt; roles.size(); i++) {</b>
+<b class="nc">&nbsp;            if (!isAlive.get(i)) continue;</b>
+&nbsp;
+<b class="nc">&nbsp;            if (roles.get(i).equals(&quot;Мафия&quot;)) {</b>
+<b class="nc">&nbsp;                mafiaCount++;</b>
+&nbsp;            } else {
+<b class="nc">&nbsp;                civilCount++;</b>
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        boolean gameEnded = false;</b>
+&nbsp;
+<b class="nc">&nbsp;        if (mafiaCount == 0) {</b>
+<b class="nc">&nbsp;            phaseText.setText(&quot;🎉 Мирные победили! 🎉&quot;);</b>
+<b class="nc">&nbsp;            gameEnded = true;</b>
+&nbsp;        }
+<b class="nc">&nbsp;        else if (mafiaCount &gt;= civilCount) {</b>
+<b class="nc">&nbsp;            phaseText.setText(&quot;💀 Мафия победила! 💀&quot;);</b>
+<b class="nc">&nbsp;            gameEnded = true;</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (gameEnded) {</b>
+<b class="nc">&nbsp;            stopTimers();</b>
+<b class="nc">&nbsp;            nextPhaseButton.setText(&quot;ИГРА ЗАВЕРШЕНА&quot;);</b>
+<b class="nc">&nbsp;            nextPhaseButton.setEnabled(false);</b>
+<b class="nc">&nbsp;            playerList.setEnabled(false);</b>
+<b class="nc">&nbsp;            Toast.makeText(this, &quot;Игра завершена. Нажмите назад, чтобы начать новую.&quot;, Toast.LENGTH_LONG).show();</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return gameEnded;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private void stopTimers() {
+<b class="nc">&nbsp;        if (countDownTimer != null) countDownTimer.cancel();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    protected void onDestroy() {
+<b class="nc">&nbsp;        super.onDestroy();</b>
+<b class="nc">&nbsp;        stopTimers();</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-15 20:33</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,211 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > RoleActivity</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.mafia</a>
+</div>
+
+<h1>Coverage Summary for Class: RoleActivity (com.example.mafia)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">RoleActivity</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/7)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/44)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.mafia; // ИСПРАВЛЕН
+&nbsp;
+&nbsp;import androidx.appcompat.app.AppCompatActivity;
+&nbsp;
+&nbsp;import android.content.Intent;
+&nbsp;import android.os.Bundle;
+&nbsp;import android.os.Handler;
+&nbsp;import android.view.View;
+&nbsp;import android.view.animation.Animation;
+&nbsp;import android.view.animation.AnimationUtils;
+&nbsp;import android.widget.Button;
+&nbsp;import android.widget.RelativeLayout;
+&nbsp;import android.widget.TextView;
+&nbsp;import android.widget.Toast;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;
+<b class="nc">&nbsp;public class RoleActivity extends AppCompatActivity {</b>
+&nbsp;
+&nbsp;    private TextView infoText, roleText, passPrompt;
+&nbsp;    private Button revealButton, passButton;
+&nbsp;    private RelativeLayout roleLayout;
+&nbsp;    private RelativeLayout fullScreenTapView; // Добавлен затемненный экран для передачи
+&nbsp;
+<b class="nc">&nbsp;    private int currentPlayer = 0;</b>
+&nbsp;    private List&lt;String&gt; roles;
+<b class="nc">&nbsp;    private boolean roleRevealed = false;</b>
+&nbsp;
+&nbsp;    @Override
+&nbsp;    protected void onCreate(Bundle savedInstanceState) {
+<b class="nc">&nbsp;        super.onCreate(savedInstanceState);</b>
+<b class="nc">&nbsp;        setContentView(R.layout.activity_role);</b>
+&nbsp;
+<b class="nc">&nbsp;        infoText = findViewById(R.id.infoText);</b>
+<b class="nc">&nbsp;        roleText = findViewById(R.id.roleText);</b>
+<b class="nc">&nbsp;        passPrompt = findViewById(R.id.passPrompt);</b>
+<b class="nc">&nbsp;        revealButton = findViewById(R.id.revealButton);</b>
+<b class="nc">&nbsp;        passButton = findViewById(R.id.passButton);</b>
+&nbsp;
+<b class="nc">&nbsp;        roleLayout = findViewById(R.id.role_layout);</b>
+<b class="nc">&nbsp;        fullScreenTapView = findViewById(R.id.full_screen_tap_view);</b>
+&nbsp;
+<b class="nc">&nbsp;        roles = GameData.getRoles();</b>
+<b class="nc">&nbsp;        showPromptFor(currentPlayer);</b>
+&nbsp;
+<b class="nc">&nbsp;        revealButton.setOnClickListener(v -&gt; {</b>
+<b class="nc">&nbsp;            roleRevealed = true;</b>
+&nbsp;            // Вам нужно создать эти файлы в res/anim/
+<b class="nc">&nbsp;            Animation fadeIn = AnimationUtils.loadAnimation(this, R.anim.fade_in);</b>
+<b class="nc">&nbsp;            Animation zoomIn = AnimationUtils.loadAnimation(this, R.anim.zoom_in);</b>
+&nbsp;
+&nbsp;            // Показываем роль
+<b class="nc">&nbsp;            roleText.setText(roles.get(currentPlayer));</b>
+<b class="nc">&nbsp;            roleText.setVisibility(TextView.VISIBLE);</b>
+<b class="nc">&nbsp;            roleText.startAnimation(fadeIn);</b>
+<b class="nc">&nbsp;            roleText.startAnimation(zoomIn);</b>
+&nbsp;
+<b class="nc">&nbsp;            revealButton.setVisibility(Button.GONE);</b>
+<b class="nc">&nbsp;            passPrompt.setVisibility(TextView.VISIBLE);</b>
+<b class="nc">&nbsp;            passButton.setVisibility(Button.VISIBLE);</b>
+&nbsp;        });
+&nbsp;
+<b class="nc">&nbsp;        passButton.setOnClickListener(v -&gt; {</b>
+&nbsp;            // Скрываем основной контент и показываем затемненный экран для безопасной передачи
+<b class="nc">&nbsp;            roleLayout.setVisibility(View.GONE);</b>
+<b class="nc">&nbsp;            fullScreenTapView.setVisibility(View.VISIBLE);</b>
+&nbsp;        });
+&nbsp;
+&nbsp;        // Обработчик нажатия на затемненный экран
+<b class="nc">&nbsp;        fullScreenTapView.setOnClickListener(v -&gt; {</b>
+<b class="nc">&nbsp;            v.setVisibility(View.GONE);</b>
+&nbsp;
+<b class="nc">&nbsp;            currentPlayer++;</b>
+<b class="nc">&nbsp;            if (currentPlayer &lt; roles.size()) {</b>
+<b class="nc">&nbsp;                roleLayout.setVisibility(View.VISIBLE);</b>
+<b class="nc">&nbsp;                showPromptFor(currentPlayer);</b>
+&nbsp;            } else {
+<b class="nc">&nbsp;                Toast.makeText(this, &quot;Все роли распределены. Начинаем игру!&quot;, Toast.LENGTH_SHORT).show();</b>
+<b class="nc">&nbsp;                new Handler().postDelayed(() -&gt; {</b>
+<b class="nc">&nbsp;                    startActivity(new Intent(RoleActivity.this, GameActivity.class));</b>
+<b class="nc">&nbsp;                    finish();</b>
+&nbsp;                }, 1000);
+&nbsp;            }
+&nbsp;        });
+&nbsp;    }
+&nbsp;
+&nbsp;    private void showPromptFor(int idx) {
+<b class="nc">&nbsp;        roleRevealed = false;</b>
+<b class="nc">&nbsp;        infoText.setText(&quot;Игрок &quot; + (idx + 1));</b>
+<b class="nc">&nbsp;        roleText.setVisibility(TextView.INVISIBLE);</b>
+<b class="nc">&nbsp;        passPrompt.setVisibility(TextView.INVISIBLE);</b>
+<b class="nc">&nbsp;        passButton.setVisibility(TextView.INVISIBLE);</b>
+<b class="nc">&nbsp;        revealButton.setVisibility(Button.VISIBLE);</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-15 20:33</div>
+</div>
+</body>
+</html>

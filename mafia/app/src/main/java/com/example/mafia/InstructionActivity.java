@@ -1,4 +1,4 @@
-package com.example.mafiosi; // ИСПРАВЛЕН
+package com.example.mafia; // ИСПРАВЛЕН
 
 import androidx.appcompat.app.AppCompatActivity;
 import android.os.Bundle;

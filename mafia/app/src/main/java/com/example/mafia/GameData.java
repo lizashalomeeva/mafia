@@ -1,4 +1,4 @@
-package com.example.mafiosi; // ИСПРАВЛЕН
+package com.example.mafia; // ИСПРАВЛЕН
 
 import java.util.ArrayList;
 import java.util.List;

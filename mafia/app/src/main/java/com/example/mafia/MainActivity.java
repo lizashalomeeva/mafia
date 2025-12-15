@@ -1,4 +1,4 @@
-package com.example.mafiosi; // ИСПРАВЛЕН
+package com.example.mafia; // ИСПРАВЛЕН
 
 import androidx.appcompat.app.AppCompatActivity;
 import android.content.Intent;
@@ -12,9 +12,9 @@ import java.util.Collections;
 import java.util.List;
 
 // ИСПРАВЛЕННЫЕ ИМПОРТЫ
-import com.example.mafiosi.InstructionActivity;
-import com.example.mafiosi.GameData;
-import com.example.mafiosi.RoleActivity;
+import com.example.mafia.InstructionActivity;
+import com.example.mafia.GameData;
+import com.example.mafia.RoleActivity;
 
 public class MainActivity extends AppCompatActivity {
 
