@@ -1,4 +1,4 @@
-package com.example.mafia; // ИСПРАВЛЕН
+package com.example.mafia; // Переконайтеся, що назва пакету правильна
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
@@ -30,8 +30,8 @@ public class GameActivity extends AppCompatActivity {
     private List<Boolean> isAlive;
     private ArrayAdapter<String> adapter;
 
-    private int phase = 0; // 0 = ночь, 1 = день
-    private int selected = -1; // выбранный игрок индекс
+    private int phase = 0; // 0 = ніч, 1 = день
+    private int selected = -1; // обраний гравець індекс
     private CountDownTimer countDownTimer;
     private final int PHASE_TIME_SEC = 20;
 
@@ -50,13 +50,13 @@ public class GameActivity extends AppCompatActivity {
         isAlive = GameData.getAliveList();
 
         setupList();
-        startPhase(0); // Начинаем с Ночи
+        startPhase(0); // Починаємо з Ночі
 
         nextPhaseButton.setOnClickListener(v -> {
             if (checkWin()) return;
 
             if (selected == -1) {
-                Toast.makeText(this, "Сначала выберите игрока!", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Спочатку оберіть гравця!", Toast.LENGTH_SHORT).show();
                 return;
             }
 
@@ -66,7 +66,7 @@ public class GameActivity extends AppCompatActivity {
 
         playerList.setOnItemClickListener((parent, view, position, id) -> {
             if (!isAlive.get(position)) {
-                Toast.makeText(this, "Этот игрок мёртв 💀", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Цей гравець мертвий 💀", Toast.LENGTH_SHORT).show();
                 selected = -1;
                 highlightSelected(-1);
                 nextPhaseButton.setEnabled(false);
@@ -78,9 +78,9 @@ public class GameActivity extends AppCompatActivity {
             nextPhaseButton.setEnabled(true);
 
             if (phase == 0) {
-                nextPhaseButton.setText("УБИТЬ Игрока " + (position + 1) + " (Мафия)");
+                nextPhaseButton.setText("ВБИТИ Гравця " + (position + 1) + " (Мафія)");
             } else {
-                nextPhaseButton.setText("ПРОГОЛОСОВАТЬ за Игрока " + (position + 1));
+                nextPhaseButton.setText("ПРОГОЛОСУВАТИ за Гравця " + (position + 1));
             }
         });
     }
@@ -93,8 +93,9 @@ public class GameActivity extends AppCompatActivity {
     private List<String> getPlayerStrings() {
         List<String> list = new ArrayList<>();
         for (int i = 0; i < roles.size(); i++) {
-            String status = isAlive.get(i) ? " (жив)" : " 💀 (мертв) - " + roles.get(i);
-            list.add("Игрок " + (i + 1) + status);
+            // ВИПРАВЛЕНО: Текстовий опис статусу для доступності
+            String status = isAlive.get(i) ? " (Статус: Живий)" : " (Статус: Вибув з гри. Роль: " + roles.get(i) + ")";
+            list.add("Гравець " + (i + 1) + status);
         }
         return list;
     }
@@ -102,16 +103,22 @@ public class GameActivity extends AppCompatActivity {
     private void startPhase(int nextPhase) {
         phase = nextPhase;
         selected = -1;
-        nextPhaseButton.setText(nextPhase == 0 ? "Ожидание выбора (Ночь)" : "Ожидание выбора (День)");
+        nextPhaseButton.setText(nextPhase == 0 ? "Очікування вибору (Ніч)" : "Очікування вибору (День)");
         nextPhaseButton.setEnabled(false);
 
-        if (phase == 0) { // Ночь
-            phaseText.setText("🌙 Ночь — Мафия выбирает жертву");
+        String announcement;
+        if (phase == 0) { // Ніч
+            announcement = "Ніч. Мафія обирає жертву";
+            phaseText.setText("🌙 " + announcement);
             applyVisuals(true);
         } else { // День
-            phaseText.setText("☀️ День — Голосование");
+            announcement = "День. Загальне голосування";
+            phaseText.setText("☀️ " + announcement);
             applyVisuals(false);
         }
+
+        // ВИПРАВЛЕНО: Тепер зміна фази озвучується автоматично (Принцип "Зрозумілість")
+        phaseText.announceForAccessibility(announcement);
 
         startTimerAndProgress(PHASE_TIME_SEC);
     }
@@ -144,9 +151,9 @@ public class GameActivity extends AppCompatActivity {
 
             @Override
             public void onFinish() {
-                timerText.setText("Время вышло");
+                timerText.setText("Час вийшов");
                 if (selected == -1) {
-                    Toast.makeText(GameActivity.this, "Время вышло. Никто не выбыл.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(GameActivity.this, "Час вийшов. Ніхто не вибув.", Toast.LENGTH_SHORT).show();
                 }
                 applyActionAndProceed();
             }
@@ -154,12 +161,12 @@ public class GameActivity extends AppCompatActivity {
     }
 
     private void applyActionAndProceed() {
-        String message = "Никто не выбыл. Переход к следующей фазе.";
+        String message = "Ніхто не вибув. Перехід до наступної фази.";
 
         if (selected != -1) {
-            String action = phase == 0 ? "убит мафией. Его роль: " : "казнён голосованием. Его роль: ";
+            String action = phase == 0 ? "вбитий мафією. Його роль: " : "страчений голосуванням. Його роль: ";
             isAlive.set(selected, false);
-            message = "Игрок " + (selected + 1) + " " + action + roles.get(selected) + "!";
+            message = "Гравець " + (selected + 1) + " " + action + roles.get(selected) + "!";
         }
 
         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
@@ -201,7 +208,7 @@ public class GameActivity extends AppCompatActivity {
         for (int i = 0; i < roles.size(); i++) {
             if (!isAlive.get(i)) continue;
 
-            if (roles.get(i).equals("Мафия")) {
+            if (roles.get(i).equals("Мафія")) {
                 mafiaCount++;
             } else {
                 civilCount++;
@@ -211,20 +218,20 @@ public class GameActivity extends AppCompatActivity {
         boolean gameEnded = false;
 
         if (mafiaCount == 0) {
-            phaseText.setText("🎉 Мирные победили! 🎉");
+            phaseText.setText("🎉 Мирні перемогли! 🎉");
             gameEnded = true;
         }
         else if (mafiaCount >= civilCount) {
-            phaseText.setText("💀 Мафия победила! 💀");
+            phaseText.setText("💀 Мафія перемогла! 💀");
             gameEnded = true;
         }
 
         if (gameEnded) {
             stopTimers();
-            nextPhaseButton.setText("ИГРА ЗАВЕРШЕНА");
+            nextPhaseButton.setText("ГРУ ЗАВЕРШЕНО");
             nextPhaseButton.setEnabled(false);
             playerList.setEnabled(false);
-            Toast.makeText(this, "Игра завершена. Нажмите назад, чтобы начать новую.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Гра завершена. Поверніться назад, щоб почати нову.", Toast.LENGTH_LONG).show();
         }
 
         return gameEnded;
